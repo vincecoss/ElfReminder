@@ -34,16 +34,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func buildMenu() {
         let menu = NSMenu()
 
-        let days = daysUntilChristmas()
-        let header: String
-        if days == 0 {
-            header = "Merry Christmas!"
-        } else {
-            header = "\(days) day\(days == 1 ? "" : "s") until Christmas"
+        let events: [(emoji: String, days: Int)] = [
+            ("🎄", daysUntilChristmas()),
+            ("☕", daysUntilMay20()),
+            ("🧗", daysUntilJune22()),
+            ("🧘", daysUntilSept8()),
+            ("🍓", daysUntilMarch25()),
+            ("👑", daysUntilApril21()),
+        ].sorted { $0.days < $1.days }
+
+        for event in events {
+            let title: String
+            if event.days == 0 {
+                title = "\(event.emoji) is today!"
+            } else {
+                title = "\(event.days) day\(event.days == 1 ? "" : "s") until \(event.emoji)"
+            }
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
         }
-        let infoItem = NSMenuItem(title: header, action: nil, keyEquivalent: "")
-        infoItem.isEnabled = false
-        menu.addItem(infoItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -66,29 +76,35 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Calculation
 
-    private func daysUntilChristmas() -> Int {
+    private func daysUntil(month: Int, day: Int) -> Int {
         let calendar = Calendar.current
         let now = Date()
         let year = calendar.component(.year, from: now)
 
-        var christmasComponents = DateComponents()
-        christmasComponents.month = 12
-        christmasComponents.day = 25
-        christmasComponents.year = year
+        var components = DateComponents()
+        components.month = month
+        components.day = day
+        components.year = year
 
-        guard var christmas = calendar.date(from: christmasComponents) else { return 0 }
+        guard var target = calendar.date(from: components) else { return 0 }
 
-        // If Christmas has passed this year, target next year
-        if calendar.compare(now, to: christmas, toGranularity: .day) == .orderedDescending {
-            christmasComponents.year = year + 1
-            christmas = calendar.date(from: christmasComponents) ?? christmas
+        if calendar.compare(now, to: target, toGranularity: .day) == .orderedDescending {
+            components.year = year + 1
+            target = calendar.date(from: components) ?? target
         }
 
         let startOfToday = calendar.startOfDay(for: now)
-        let startOfChristmas = calendar.startOfDay(for: christmas)
-        let components = calendar.dateComponents([.day], from: startOfToday, to: startOfChristmas)
-        return max(components.day ?? 0, 0)
+        let startOfTarget = calendar.startOfDay(for: target)
+        let diff = calendar.dateComponents([.day], from: startOfToday, to: startOfTarget)
+        return max(diff.day ?? 0, 0)
     }
+
+    private func daysUntilChristmas() -> Int { daysUntil(month: 12, day: 25) }
+    private func daysUntilMay20() -> Int { daysUntil(month: 5, day: 20) }
+    private func daysUntilJune22() -> Int { daysUntil(month: 6, day: 22) }
+    private func daysUntilMarch25() -> Int { daysUntil(month: 3, day: 25) }
+    private func daysUntilSept8() -> Int { daysUntil(month: 9, day: 8) }
+    private func daysUntilApril21() -> Int { daysUntil(month: 4, day: 21) }
 
     // MARK: - Actions
 
