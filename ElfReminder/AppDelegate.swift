@@ -14,11 +14,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Display
 
     private func updateDisplay() {
+        let events: [(emoji: String, days: Int)] = [
+            ("🎄", daysUntilChristmas()),
+            ("☕", daysUntilMay20()),
+            ("🧗", daysUntilJune22()),
+            ("🧘", daysUntilSept8()),
+            ("🍓", daysUntilMarch25()),
+            ("👑", daysUntilApril21()),
+            ("🎣", daysUntilJanuary24()),
+        ]
+
+        // If any event is today, show it instead of the Christmas countdown
+        if let todayEvent = events.first(where: { $0.days == 0 }) {
+            if let button = statusItem.button {
+                button.title = "\(todayEvent.emoji) Today!"
+            }
+            return
+        }
+
         let days = daysUntilChristmas()
         let title: String
-        if days == 0 {
-            title = "🎄 Today!"
-        } else if days == 1 {
+        if days == 1 {
             title = "🎄 1 day"
         } else {
             title = "🎄 \(days) days"
@@ -41,6 +57,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             ("🧘", daysUntilSept8()),
             ("🍓", daysUntilMarch25()),
             ("👑", daysUntilApril21()),
+            ("🎣", daysUntilJanuary24()),
         ].sorted { $0.days < $1.days }
 
         for event in events {
@@ -105,6 +122,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func daysUntilMarch25() -> Int { daysUntil(month: 3, day: 25) }
     private func daysUntilSept8() -> Int { daysUntil(month: 9, day: 8) }
     private func daysUntilApril21() -> Int { daysUntil(month: 4, day: 21) }
+    private func daysUntilJanuary24() -> Int { daysUntil(month: 1, day: 24) }
 
     // MARK: - Actions
 
