@@ -11,10 +11,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         scheduleTimer()
     }
 
-    // MARK: - Display
+    // MARK: - Events
 
-    private func updateDisplay() {
-        let events: [(emoji: String, days: Int)] = [
+    private func currentEvents() -> [(emoji: String, days: Int)] {
+        var events: [(emoji: String, days: Int)] = [
             ("🎄", daysUntilChristmas()),
             ("☕", daysUntilMay20()),
             ("🧗", daysUntilJune22()),
@@ -22,7 +22,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             ("🍓", daysUntilMarch25()),
             ("👑", daysUntilApril21()),
             ("🎣", daysUntilJanuary24()),
+            ("🎂", daysUntilFebruary1()),
         ]
+
+        if let days = daysUntilSept8_2029() {
+            events.append(("💣", days))
+        }
+
+        return events
+    }
+
+    // MARK: - Display
+
+    private func updateDisplay() {
+        let events = currentEvents()
 
         // If any event is today, show it instead of the Christmas countdown
         if let todayEvent = events.first(where: { $0.days == 0 }) {
@@ -50,15 +63,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func buildMenu() {
         let menu = NSMenu()
 
-        let events: [(emoji: String, days: Int)] = [
-            ("🎄", daysUntilChristmas()),
-            ("☕", daysUntilMay20()),
-            ("🧗", daysUntilJune22()),
-            ("🧘", daysUntilSept8()),
-            ("🍓", daysUntilMarch25()),
-            ("👑", daysUntilApril21()),
-            ("🎣", daysUntilJanuary24()),
-        ].sorted { $0.days < $1.days }
+        let events = currentEvents().sorted { $0.days < $1.days }
 
         for event in events {
             let title: String
@@ -123,6 +128,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func daysUntilSept8() -> Int { daysUntil(month: 9, day: 8) }
     private func daysUntilApril21() -> Int { daysUntil(month: 4, day: 21) }
     private func daysUntilJanuary24() -> Int { daysUntil(month: 1, day: 24) }
+    private func daysUntilFebruary1() -> Int { daysUntil(month: 2, day: 1) }
+
+    // One-shot date: disappears once past, unlike the yearly ones above
+    private func daysUntil(year: Int, month: Int, day: Int) -> Int? {
+        let calendar = Calendar.current
+
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = day
+
+        guard let target = calendar.date(from: components) else { return nil }
+
+        let startOfToday = calendar.startOfDay(for: Date())
+        let startOfTarget = calendar.startOfDay(for: target)
+        guard let diff = calendar.dateComponents([.day], from: startOfToday, to: startOfTarget).day,
+              diff >= 0 else { return nil }
+        return diff
+    }
+
+    private func daysUntilSept8_2029() -> Int? { daysUntil(year: 2029, month: 9, day: 8) }
 
     // MARK: - Actions
 
